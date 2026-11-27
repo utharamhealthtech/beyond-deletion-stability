@@ -84,10 +84,19 @@ The `all` command includes both and preserves their design labels.
 
 A [fresh-environment run](validation/CLEAN_ENVIRONMENT_REPLAY.json) passed all six
 steps on 27 November 2026 in **52.6 seconds** on the preparation machine (runtime
-will vary). Detailed receipts are in [`validation/`](validation/). The GitHub workflow
-repeats the calculations on a clean runner; its status must be read from the
-actual Actions run, not inferred from this README. Timestamps and documented
-floating-point tolerances are treated separately from scientific outcomes.
+will vary).
+
+The published **v1.0.0** also passed all six steps on a fresh
+[GitHub Actions runner](https://github.com/utharamhealthtech/beyond-deletion-stability/actions/runs/46024149580)
+on 27 November 2026. That run downloaded and verified the public archive, then
+completed the numerical suite in **76.49 seconds** using Python **3.12.16**
+(excluding environment setup). The
+[unaltered run report](validation/GITHUB_ACTIONS_REPORT_v1.0.0.json) and
+[run/artifact provenance receipt](validation/GITHUB_ACTIONS_REPLAY_v1.0.0.json)
+are preserved in Git beyond the workflow artifact's retention period. This
+records the observed release run, not a claim about every future commit.
+Timestamps and documented floating-point tolerances are treated separately from
+scientific outcomes.
 
 ## Included evidence
 

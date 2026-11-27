@@ -1,0 +1,118 @@
+{
+  "status": "PASS",
+  "suite": "all",
+  "started_utc": "20261127T152142Z",
+  "python": "3.12.16 (main, Oct 26 2026, 02:48:44) [GCC 15.2.0]",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "mne": "1.11.0",
+    "matplotlib": "3.10.8"
+  },
+  "steps": [
+    {
+      "step": "spectral",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 24.605666681000002,
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/scripts/reproduce_spectral.py",
+        "--source-root",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/historical/spectral",
+        "--out",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduced/ci/spectral"
+      ],
+      "log": "spectral.log"
+    },
+    {
+      "step": "hbn_r8_r9",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 5.7838566249999985,
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/scripts/replay_hbn.py",
+        "--source",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/historical/hbn",
+        "--output",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduced/ci/hbn"
+      ],
+      "log": "hbn_r8_r9.log"
+    },
+    {
+      "step": "hbn_r11",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 0.7230483679999935,
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/scripts/reproduce_r11.py",
+        "--source",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/historical/hbn",
+        "--output",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduced/ci/r11"
+      ],
+      "log": "hbn_r11.log"
+    },
+    {
+      "step": "paper_arithmetic",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 0.8851752220000009,
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/historical/submission/checks/verify_submission.py"
+      ],
+      "log": "paper_arithmetic.log"
+    },
+    {
+      "step": "omission",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 20.552610862999998,
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/scripts/reproduce_omission.py",
+        "--source",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/historical/hbn",
+        "--output",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduced/ci/omission",
+        "--extension",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/extensions/alert_omission"
+      ],
+      "log": "omission.log"
+    },
+    {
+      "step": "mcws",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 23.68584716400001,
+      "command": [
+        "/opt/hostedtoolcache/Python/3.12.16/x64/bin/python",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/scripts/reproduce_mcws.py",
+        "--source-root",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduction_bundle/beyond-deletion-stability/historical/mcws",
+        "--out",
+        "/home/runner/work/beyond-deletion-stability/beyond-deletion-stability/reproduced/ci/mcws"
+      ],
+      "log": "mcws.log"
+    }
+  ],
+  "scope": "evaluation from preserved prepared data and frozen models; no new independent holdout",
+  "integrity_before": {
+    "status": "PASS",
+    "files_checked": 1644,
+    "failures": [],
+    "scope": "byte integrity against this release manifest; not independent historical timestamp attestation"
+  },
+  "integrity_after": {
+    "status": "PASS",
+    "files_checked": 1644,
+    "failures": [],
+    "scope": "byte integrity against this release manifest; not independent historical timestamp attestation"
+  },
+  "elapsed_seconds": 76.486619956
+}

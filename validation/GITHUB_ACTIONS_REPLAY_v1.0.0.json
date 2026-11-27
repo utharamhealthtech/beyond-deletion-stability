@@ -1,0 +1,113 @@
+{
+  "schema_version": 1,
+  "description": "Observed GitHub Actions replay of public v1.0.0; metadata exported from GitHub and report preserved byte-for-byte from its downloaded artifact.",
+  "repository": "utharamhealthtech/beyond-deletion-stability",
+  "release": {
+    "tag": "v1.0.0",
+    "url": "https://github.com/utharamhealthtech/beyond-deletion-stability/releases/tag/v1.0.0",
+    "commit": "c8ab06e4d5f987d9633e22a540698f63f8ad6be2"
+  },
+  "run": {
+    "id": 46024149580,
+    "url": "https://github.com/utharamhealthtech/beyond-deletion-stability/actions/runs/46024149580",
+    "number": 1,
+    "attempt": 1,
+    "event": "release",
+    "workflow_path": ".github/workflows/reproduce.yml",
+    "status": "completed",
+    "conclusion": "success",
+    "created_at": "2026-11-27T15:21:14Z",
+    "started_at": "2026-11-27T15:21:14Z",
+    "updated_at": "2026-11-27T15:23:08Z"
+  },
+  "job": {
+    "id": 140591065436,
+    "name": "prepared-data-replay",
+    "status": "completed",
+    "conclusion": "success",
+    "run_id": 46024149580,
+    "logs_url": null,
+    "steps": [
+      {
+        "name": "Set up job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 1
+      },
+      {
+        "name": "Run actions/checkout@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 2
+      },
+      {
+        "name": "Run actions/setup-python@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 3
+      },
+      {
+        "name": "Install reproduction environment",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 4
+      },
+      {
+        "name": "Reproduce main paper and labelled extensions",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 5
+      },
+      {
+        "name": "Retain numerical reports and logs",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 6
+      },
+      {
+        "name": "Post Run actions/setup-python@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 11
+      },
+      {
+        "name": "Post Run actions/checkout@v7",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 12
+      },
+      {
+        "name": "Complete job",
+        "status": "completed",
+        "conclusion": "success",
+        "number": 13
+      }
+    ]
+  },
+  "command": "python reproduce.py --suite all --output reproduced/ci",
+  "bundle": {
+    "url": "https://github.com/utharamhealthtech/beyond-deletion-stability/releases/download/v1.0.0/Beyond_Deletion_Stability_Reproducibility_v1.0.0.zip",
+    "size_bytes": 41596024,
+    "sha256": "29f8cb75d97fb7033c38105568f0a5fcd00e715ac6f578aa2975b543d950770f",
+    "acquisition_observed_in_job_log": "Downloaded public release asset, then extracted and verified 1,644 manifest entries."
+  },
+  "artifact": {
+    "id": 15210143221,
+    "name": "numerical-reproduction",
+    "source_api_url": "https://api.github.com/repos/utharamhealthtech/beyond-deletion-stability/actions/artifacts/15210143221",
+    "size_bytes": 362172,
+    "sha256": "c57c7815fe5022edcbd9e773e3650ccb463b07923b93a21a0ca26f7e87d67326",
+    "created_at": "2026-11-27T15:23:00Z",
+    "github_retention_expires_at": "2026-12-27T15:22:59Z",
+    "checksum_verified_after_download": true
+  },
+  "preserved_report": {
+    "path": "validation/GITHUB_ACTIONS_REPORT_v1.0.0.json",
+    "artifact_member": "REPRODUCTION_REPORT.json",
+    "size_bytes": 4871,
+    "sha256": "37f2d7427040879866e7f022b30f93feb02a0068ceb360b72c0898f41d47e1c3",
+    "original_bytes_preserved": true
+  },
+  "scope": "Successful numerical replay from prepared features and frozen fitted artifacts. No new data cohort, raw EEG regeneration, full model refit, public preregistration, or clinical validation is implied.",
+  "note": "This receipt and the report are preserved in Git after the release run. They do not alter the v1.0.0 tag or the original frozen archive. GitHub logs and downloadable workflow artifacts are subject to platform retention."
+}
