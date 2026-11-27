@@ -1,6 +1,6 @@
 # Beyond Deletion Stability
 
-> **Publication in progress:** The code, manuscripts and documentation are being published first. Prepared data artifacts are still undergoing release review. Until that upload is complete, this public checkout cannot run the full reproduction suite; the validation receipts describe the completed local package.
+> **Current public release:** The code, manuscripts and documentation are available. Prepared participant-level data and fitted artifacts are pending explicit release confirmation. This public checkout therefore cannot yet run the full reproduction suite; the validation receipts describe the completed local package. See [public data scope and provenance checks](docs/PUBLIC_DATA_SCOPE.md).
 
 ## A Multi-Cohort Audit of EEG Alerting and Selective Reporting
 
