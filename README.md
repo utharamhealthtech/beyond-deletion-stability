@@ -1,16 +1,18 @@
 # Beyond Deletion Stability
 
-> **Current public release:** The code, manuscripts and documentation are available. Prepared participant-level data and fitted artifacts are pending explicit release confirmation. This public checkout therefore cannot yet run the full reproduction suite; the validation receipts describe the completed local package. See [public data scope and provenance checks](docs/PUBLIC_DATA_SCOPE.md).
-
 ## A Multi-Cohort Audit of EEG Alerting and Selective Reporting
 
 **Abhijith Sunil · MetroMind, Kochi, India**  
 Author manuscript: **21 November 2026** · Reproducibility package prepared: **27 November 2026**
 
-This repository contains the actual analysis code, prepared EEG-derived inputs,
-frozen models, original plans and amendments behind the paper. Its replay scripts
-recompute the numerical results and compare them with the preserved outputs.
-The public-data cohorts are Dortmund, LEMON and the Healthy Brain Network (HBN).
+This release provides the actual analysis code, prepared EEG-derived inputs,
+frozen models, original plans and amendments behind the paper. The manuscripts,
+documentation and selected code are browsable in Git. The **complete analysis
+snapshot** is supplied as the versioned
+[v1.0.0 reproduction archive](https://github.com/utharamhealthtech/beyond-deletion-stability/releases/download/v1.0.0/Beyond_Deletion_Stability_Reproducibility_v1.0.0.zip).
+The repository launcher retrieves and verifies that archive before running its
+unchanged numerical reproduction suite. The public-data cohorts are Dortmund,
+LEMON and the Healthy Brain Network (HBN).
 
 **Start here:** [Paper](paper/Unified_EEG_Submission_Manuscript.pdf) ·
 [Supplement](paper/Unified_EEG_Supplement_S1.pdf) ·
@@ -39,10 +41,31 @@ python -m pip install -r requirements-lock.txt
 python reproduce.py --suite all
 ```
 
-The calculation is offline after installing dependencies. It needs no account,
-API key, Deepnote access or raw EEG download. New outputs go to a timestamped
-folder under `reproduced/`; original files are checked before and after the run.
-A numerical mismatch causes a nonzero exit and a failed JSON report.
+On first use, the launcher downloads the **41.6 MB** complete archive, verifies
+its exact size and SHA-256, and checks all **1,644 file entries** in its integrity
+manifest. The archive contains **1,645 files including the manifest**. It is
+extracted under `reproduction_bundle/beyond-deletion-stability/`; subsequent runs
+verify and reuse this local copy. Internet access is needed for dependency
+installation and the initial archive download. Numerical reproduction is offline
+once both are available, with no account, API key, Deepnote access or raw EEG
+download required.
+
+For a machine with dependencies installed and the archive already available:
+
+```bash
+python reproduce.py --archive /path/to/Beyond_Deletion_Stability_Reproducibility_v1.0.0.zip --suite all
+```
+
+New outputs go to a timestamped folder under the checkout's `reproduced/`.
+The original bundle is checked before and after each run. A verification failure
+or numerical mismatch stops execution; the numerical runner preserves its logs
+and failure report.
+
+| Pinned archive property | Value |
+| --- | --- |
+| Filename | `Beyond_Deletion_Stability_Reproducibility_v1.0.0.zip` |
+| Exact size | `41,596,024` bytes |
+| SHA-256 | `29f8cb75d97fb7033c38105568f0a5fcd00e715ac6f578aa2975b543d950770f` |
 
 Use `python reproduce.py --suite main` for the current paper's spectral and HBN
 evaluation results. The `omission` and `mcws` suites are also available separately.
@@ -68,6 +91,13 @@ floating-point tolerances are treated separately from scientific outcomes.
 
 ## Included evidence
 
+The table describes the **complete release archive**. Paths are relative to its
+`beyond-deletion-stability/` root, which the launcher extracts beneath
+`reproduction_bundle/`. The Git checkout also exposes the manuscripts,
+documentation and selected source files for browsing. Source paths in the
+scientific audit documents refer to the full archive where a file is not
+present in the smaller checkout.
+
 | Folder | Contents |
 | --- | --- |
 | `paper/` | Preserved author manuscript, supplement, source and figure |
@@ -83,7 +113,8 @@ floating-point tolerances are treated separately from scientific outcomes.
 The prepared inputs are EEG-derived features, not hospital clinical records. HBN
 records retain the source release's public pseudonymous identifiers to preserve
 participant grouping and verify release separation. Repeated masks and eye
-states are not additional participants.
+states are not additional participants. See the
+[public data scope and provenance checks](docs/PUBLIC_DATA_SCOPE.md).
 
 ## Scientific boundaries
 
@@ -111,8 +142,9 @@ for the complete interpretation, including source corrections and timing limits.
 
 ## Citation, licensing and reuse
 
-Use [`CITATION.cff`](CITATION.cff), cite the exact repository version/commit, and
-cite the original datasets. The paper is identified as an **unpublished author
+Use [`CITATION.cff`](CITATION.cff), cite the **v1.0.0 repository and complete
+archive release**, record the checkout commit and archive hash used, and cite the
+original datasets. The paper is identified separately as an **unpublished author
 manuscript**; no acceptance or DOI is asserted.
 
 Original study code and repository documentation use the MIT licence. Prepared

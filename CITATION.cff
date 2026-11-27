@@ -1,5 +1,5 @@
 cff-version: 1.2.0
-message: "Please cite the paper and the exact repository release or commit used. Also cite the original datasets listed in DATA_LICENSES.md."
+message: "Please cite the v1.0.0 repository and complete analysis archive release, record the checkout commit and archive SHA-256 used, and cite the unpublished author manuscript separately. Also cite the original datasets listed in DATA_LICENSES.md."
 type: software
 title: "Beyond Deletion Stability: Reproducibility Repository"
 authors:
@@ -9,12 +9,15 @@ authors:
 version: 1.0.0
 url: "https://github.com/utharamhealthtech/beyond-deletion-stability"
 repository-code: "https://github.com/utharamhealthtech/beyond-deletion-stability"
+repository-artifact: "https://github.com/utharamhealthtech/beyond-deletion-stability/releases/download/v1.0.0/Beyond_Deletion_Stability_Reproducibility_v1.0.0.zip"
 abstract: >-
   Prepared-data reproduction and historical analysis records for
   Beyond Deletion Stability: A Multi-Cohort Audit of EEG Alerting and
-  Selective Reporting. Includes original evaluation code, fixed inputs,
-  numerical comparisons, protocol amendments, and a separately labelled
-  retrospective alert-omission extension.
+  Selective Reporting. The complete versioned v1.0.0 archive contains original
+  evaluation code, prepared inputs, frozen models, numerical comparisons,
+  protocols and amendments, and a separately labelled retrospective
+  alert-omission extension. The repository launcher downloads and verifies
+  this archive before running its preserved reproduction workflow.
 keywords:
   - EEG
   - missing channels
