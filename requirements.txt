@@ -1,0 +1,10 @@
+# Direct dependencies used by the verified prepared-data replay.
+# Python 3.12; this is a reproduction environment, not a claim that the original
+# 2026 development machine had every exact same package version.
+numpy==2.3.5
+pandas==2.2.3
+scipy==1.17.0
+scikit-learn==1.8.0
+mne==1.11.0
+matplotlib==3.10.8
+

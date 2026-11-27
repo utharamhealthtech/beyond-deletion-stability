@@ -1,0 +1,32 @@
+cff-version: 1.2.0
+message: "Please cite the paper and the exact repository release or commit used. Also cite the original datasets listed in DATA_LICENSES.md."
+type: software
+title: "Beyond Deletion Stability: Reproducibility Repository"
+authors:
+  - family-names: Sunil
+    given-names: Abhijith
+    affiliation: "MetroMind, Kochi, India"
+version: 1.0.0
+url: "https://github.com/utharamhealthtech/beyond-deletion-stability"
+repository-code: "https://github.com/utharamhealthtech/beyond-deletion-stability"
+abstract: >-
+  Prepared-data reproduction and historical analysis records for
+  Beyond Deletion Stability: A Multi-Cohort Audit of EEG Alerting and
+  Selective Reporting. Includes original evaluation code, fixed inputs,
+  numerical comparisons, protocol amendments, and a separately labelled
+  retrospective alert-omission extension.
+keywords:
+  - EEG
+  - missing channels
+  - selective prediction
+  - reproducibility
+  - scientific audit
+preferred-citation:
+  type: unpublished
+  title: "Beyond Deletion Stability: A Multi-Cohort Audit of EEG Alerting and Selective Reporting"
+  authors:
+    - family-names: Sunil
+      given-names: Abhijith
+  year: 2026
+  notes: "Author manuscript dated 21 November 2026. Conference acceptance and a publication DOI are not asserted."
+

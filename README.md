@@ -1,5 +1,7 @@
 # Beyond Deletion Stability
 
+> **Publication in progress:** The code, manuscripts and documentation are being published first. Prepared data artifacts are still undergoing release review. Until that upload is complete, this public checkout cannot run the full reproduction suite; the validation receipts describe the completed local package.
+
 ## A Multi-Cohort Audit of EEG Alerting and Selective Reporting
 
 **Abhijith Sunil · MetroMind, Kochi, India**  

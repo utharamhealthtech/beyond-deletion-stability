@@ -1,0 +1,276 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,booktabs,longtable,array,graphicx,microtype}
+\usepackage[margin=24mm]{geometry}
+\usepackage[hidelinks]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{Supplement S1: EEG alerting and selective reporting}\fancyfoot[C]{\thepage}
+\setlength{\headheight}{14pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{6pt}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\hypersetup{pdftitle={Supplement S1: Beyond Deletion Stability},pdfauthor={Abhijith Sunil}}
+\begin{document}
+\begin{center}
+{\Large\bfseries Supplement S1\\[3pt] Methods, Results and Protocol Audit}\\[10pt]
+{\large Beyond Deletion Stability: A Multi-Cohort Audit\\of EEG Alerting and Selective Reporting}\\[10pt]
+Abhijith Sunil --- MetroMind, Kochi, India\\
+13 November 2026
+\end{center}
+
+\section{Scope, claims and independent units}
+This supplement accompanies the unified manuscript. It preserves the distinction between the original spectral-scoring programme, exploratory mask-closed witness scoring (MCWS), the first HBN pair-selection screen, and the later HBN reporting-policy studies. It does not relabel reused data as untouched, pool incompatible endpoints, or turn empirical operational targets into guarantees.
+
+The independent units are people. Sign variants, eye states, channel-loss masks and repeated scores from a person are dependent observations. Bootstrap procedures resample participants and retain their dependent observations together. The resulting intervals condition on fitted models, cutoffs and the realised mask sets; they do not quantify uncertainty from retraining or from an unknown natural electrode-failure distribution.
+
+Four quantities must remain distinct: reference alerts, detection of a specified signal change, definitive-report coverage, and disagreement with an unmasked model decision among definitive reports. The first two experiments target different signal populations. Dortmund/LEMON detection uses constructed alpha shifts; HBN EC response uses a physiological eye-state manipulation. The reporting studies use model-reference agreement, not either of these as a clinical truth label.
+
+\section{Chronology and protocol integrity}
+\begin{longtable}{@{}p{30mm}p{121mm}@{}}
+\toprule
+Stage & Design status and interpretation\\
+\midrule
+Original scoring & Dortmund's original split preceded its first fit. Later repair/decision experiments reused those participants after initial results: developmental, despite new local protocol locks.\\
+LEMON & Independently sourced and extracted after a local method lock. A new reference fit and calibration were used. It tests the method, not transported Dortmund thresholds.\\
+Exploratory MCWS & Eleven score variants and additional targets were examined on existing Dortmund/LEMON partitions. These analyses motivated HBN; they are not independent confirmations of the selected variant.\\
+HBN pair selection & R10 fitted/calibrated random-dropout and certificate-aware 12-pair selections; R11 was a subject-disjoint fixed-policy test. Its endpoint-reporting discrepancy is detailed below.\\
+Reporting policy & A revised R10 development split fitted the base alert and negative-omission risk. R9 was unseen until the policy freeze. Previously examined R11 was not a fresh test of this policy.\\
+R8 Extension B & Designed after R9 results, fitted only on R10, and frozen before R8 EEG access. Its co-primary spatial ablation was genuinely new for that extension, not part of a single prespecified grand study.\\
+Unified manuscript & Written after all these results. Cross-stage synthesis and the present integrity checks are retrospective. All freezes are internal computational records, not public preregistrations.\\
+\bottomrule
+\end{longtable}
+
+\subsection{Corrected HBN pair-selection endpoint}
+The archived \code{protocol.json}, identifier \code{HBN-MCWS-R10R11-v1-2026-11-12}, specified EC detection retained against \emph{any three additional electrode removals} as its primary endpoint. The random 30\% deletion comparison was secondary. A subsequent R11 narrative incorrectly labelled random deletion primary. The unified paper corrects this discrepancy rather than presenting its small random-loss gain as confirmation.
+
+For $m$ initially valid selected disjoint pairs, eligibility gate $g$, and $h$ supra-threshold pairs, the minimum additional electrode removals needed to extinguish an eligible positive is
+\[
+ \rho=\min\{h,\,m-g+1\}.
+\]
+Each removal can eliminate at most one disjoint pair. Eliminating all $h$ witnesses removes the maximum-score alert; eliminating $m-g+1$ valid pairs defeats eligibility. Each bound is attainable by choosing one endpoint from each required pair. Therefore positive detection survives every $b$-electrode deletion exactly when $h\ge b+1$ and $m\ge g+b$. For $b=3$ and $g=4$, the criterion is $h\ge4$ and $m\ge7$.
+
+A post-hoc read-only audit on 13 November completed this calculation on the original 274 R11 feature records, unchanged normalisation, selections and tolerance cutoffs. Both methods certified 12/274 cases (4.3796\%). One case was uniquely certified by each policy. The paired difference was 0 pp, with a 5,000-replicate subject-bootstrap 95\% interval of $[-1.0949,1.0949]$ pp (seed 261115). Both had 100\% natural EC eligibility; natural EO alerts were 11/274 versus 12/274.
+
+The original positive-result rule required a lower confidence bound above zero and a point gain of at least 5 pp, alongside specified alert/coverage checks. The observed zero gain fails that rule. This audit is not new holdout validation: other R11 outcomes had already been viewed. It completes an originally planned calculation without refitting and discloses its timing. Audit run: \code{9a4a120f-9dc5-4355-a3a0-d38df6eff6f2}.
+
+\subsection{Other implementation discrepancies}
+The original HBN protocol called the alpha feature ``Welch power.'' The executed extractor computes mean-subtracted two-second Hamming-window periodograms, averages power over 8--13 Hz bins, takes log-base-ten values, then their median over clean epochs. The manuscript describes that executed implementation. It does not claim that processing and reference effects from arbitrary full EEG pipelines were tested.
+
+An R8 evaluator referenced an obsolete protocol pathname, while its freeze recorded the final V2 protocol's hash. Execution used an isolated temporary alias pointing to the exact frozen V2 bytes. Neither original protocol, frozen evaluator, fitted model, threshold nor scientific rule was altered. This was an execution-path correction after R8 acquisition, not a prospective methodological change. The audit record and both versions are retained.
+
+\section{Spectral-reference experiments}
+\subsection{Dortmund and LEMON eligibility}
+Dortmund retained 561 of 607 spectral-derivative records. Rules excluded bad-reference recordings, required more than 50\% retained epochs, limited poor-fit or negative-exponent channels, and required at least 32 jointly valid channels. A valid channel had $R^2\ge.9$, nonnegative exponent and finite exponent, offset and alpha features. Training/calibration/evaluation sizes were 180/199/182; 94 evaluation reports were originally complete. The source's absolute alpha feature was already log-base-ten integrated 8--13 Hz power. No second logarithm was applied.
+
+LEMON had 203 available eyes-closed records. Two 100-Hz records failed the specified 250-Hz source-rate requirement. The first 180 retained seconds from each of the other 201 were processed without additional referencing or interpolation. Two-second epochs crossing source discontinuities, containing nonfinite values or exceeding 200 $\mu$V peak-to-peak were rejected. Retention had to exceed 50\% with at least 30 epochs. Two records failed retention; one failed the 31-valid-channel gate. The resulting 198 people were partitioned 60/79/59. The feature panel comprised 61 channels and 183 features.
+
+Dortmund regressions used an intercept, centred age, squared age and recorded sex. LEMON used an intercept, source young/older group and recorded sex; age bins were not converted to fabricated exact ages. Residual scales used regression degrees of freedom. A Ledoit--Wolf covariance and location were fitted on training residual vectors with missing inputs zero-filled. All scoring alternatives shared this estimate; none was refitted to make a repair look favourable. Consequently, this study does not compare optimal missing-data covariance estimators.
+
+\subsection{Scores, calibration and stress mappings}
+The four scores were observed absolute maximum, square-root zero-filled quadratic distance, square-root observed-marginal quadratic distance, and the dimension-adjusted score $-\log P(\chi^2_{|O|}\ge Q_M)$. Rank calibration requires same-distribution independent calibration people, not Gaussian residuals. Under $(\alpha,\delta)=(.05,.05)$, tolerance ranks were 195/199 and 79/79. Ordinary ranks were 190/199 and 76/79. An unavailable finite tolerance rank produces an infinite cutoff. Ties are handled by strict exceedances.
+
+Dortmund deletion levels were 0, 6, 13, 19 and 31 valid channels; LEMON levels were 0, 6, 12, 18 and 30. Random experiments used 20 shared seeded channel orders. Additional Dortmund scenarios included anterior/posterior scalp rows and person-specific ascending source-fit quality. These are controlled stress mappings, not estimated natural failure frequencies. Each deleted channel removed its three features after preprocessing/extraction.
+
+Each method had its own natural-mask cutoff. Frozen experiments reused it; matched experiments reapplied the mapping to each calibration and evaluation person before computing a new cutoff. Repeated masks were not pooled as independent calibration people. Minimum-count failures had score $-\infty$ and zero alert/detection contribution. Thus unconditional rates include abstention. Conditional-on-assessment rates and original-complete-subset results remain in the archived tables.
+
+Both signs of a three-training-SD alpha shift were used. Diffuse targets shifted all alpha channels; sparse Dortmund targets were P3, AF7 and FT9. LEMON substituted unavailable FT9 with FT7 before outcomes. Targets removed by erasure were not relocated. A positive flag after all sparse targets disappear is a background alert, not recovery of missing information. Paired participant bootstraps used 5,000 replicates, with conservative person-event bounds for constant outcomes.
+
+\subsection{Full four-score results}
+\begin{table}[ht]
+\centering\small
+\caption{Tolerance results after principal random deletion. Entries are alerts / diffuse / sparse (\%). Dortmund coverage 95.05\%; LEMON 100\%.}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Score & Cutoff & Dortmund, 19 channels & LEMON, 18 channels\\
+\midrule
+Maximum & Frozen & 1.46 / 59.15 / 44.96 & 0.00 / 4.79 / 0.59\\
+Zero fill & Frozen & 47.91 / 95.01 / 84.89 & 3.64 / 82.12 / 10.47\\
+Marginal & Frozen & 0.00 / 0.12 / 65.08 & 2.80 / 4.36 / 34.62\\
+Adjusted & Frozen & 0.14 / 0.65 / 70.87 & 3.22 / 9.96 / 56.57\\
+Maximum & Matched & 2.64 / 63.54 / 48.27 & 0.00 / 7.16 / 0.64\\
+Zero fill & Matched & 2.58 / 71.07 / 6.18 & 0.00 / 9.66 / 0.00\\
+Marginal & Matched & 0.96 / 3.10 / 83.50 & 3.64 / 27.16 / 75.34\\
+Adjusted & Matched & 1.07 / 2.91 / 81.18 & 3.56 / 25.47 / 73.69\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The Dortmund frozen zero-fill alert interval was 41.02--54.67\%; frozen marginal alerts were zero with conservative upper bound 2.01\%. The mean quadratic mismatch fraction was 85.62\%. In 94 originally complete reports, coverage stayed 100\%, frozen zero-fill alerts were 45.43\%, and marginal alerts zero. Matched zero-fill versus marginal alert reduction was only 1.62 pp, with interval $[-0.74,4.12]$: no clear matched-alert advantage was established.
+
+LEMON's corresponding tolerance-alert reduction was 0.85 pp with interval $[-2.80,4.83]$, while its penalty fraction was 74.14\%. Ordinary frozen alerts were 34.75\% zero fill versus 3.31\% marginal. LEMON's 79-person tolerance calibration selected its largest score; its natural maximum cutoff was 5.178 residual SD versus 3.238 for Dortmund. This is a valid but potentially insensitive operating point. Source checks did not justify removing the extreme calibration observation.
+
+The original natural-mask Dortmund maximum comparison recorded 6/182 ordinary versus 4/182 tolerance alerts, while diffuse detection decreased from 71.15\% to 63.46\%: 7.69 pp loss (paired 95\% bootstrap interval 5.22--10.44). The earlier fixed-endpoint joint lower bound was 53.26\% for that original synthetic task, not a post-erasure or adaptively selected-policy certificate. These results are retained as context, not a new main endpoint.
+
+\section{Exploratory MCWS: why it did not become the headline}
+MCWS used maxima over fixed-support witness functions, including individual alpha channels, spatial neighbourhoods and homologous-channel contrasts. Deleting an electrode removes dependent witnesses rather than recomputing them. The exact minimum additional electrode budget extinguishing an alert is a minimum hitting set over active witness supports, capped by the budget that violates report eligibility. This is an application of established combinatorial mathematics, not a new general theorem.
+
+Eleven variants were explored on previously used Dortmund/LEMON partitions. An alpha-priority variant improved random-loss alpha responses, but sacrificed other feature families:
+\begin{table}[ht]
+\centering\small
+\caption{Exploratory prototype versus original maximum under principal random loss. These are reused-cohort synthetic results, not independent confirmation.}
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{Dortmund} & \multicolumn{2}{c}{LEMON}\\
+Outcome (\%) & Maximum & MCWS & Maximum & MCWS\\
+\midrule
+Reference alerts & 1.46 & 0.66 & 0.00 & 1.69\\
+Diffuse alpha response & 59.15 & 69.62 & 4.79 & 65.04\\
+Sparse alpha response & 44.96 & 83.32 & 0.59 & 84.58\\
+Diffuse exponent response & 77.50 & 1.10 & 14.87 & 3.69\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+A variance-floor change from .75 to 1.0 reduced sparse alpha response from 83.32\% to 72.39\% in Dortmund and 84.58\% to 47.46\% in LEMON. Exact robustness to three targeted deletions reduced the sparse-alpha response to approximately 1.6\% and 1.7\%, respectively. None of the evaluated score families met the illustrative joint requirement of 50\% worst-case detection across diffuse alpha, sparse alpha and diffuse exponent. This is a limitation of the tested candidates, not a universal impossibility theorem. The prototype and parameter sensitivity are retained to disclose how the later hypothesis arose.
+
+\section{HBN extraction and immutable pair-selection screen}
+\subsection{Acquisition and feature construction}
+Release identifiers were on005515 (R10), on005516 (R11), on005514 (R9) and on005512 (R8), version 1.0.0. They are not ordered by the numeric suffix alone. Only resting-state recordings in the inspected index were used; whole-release counts such as 533 and 430 were not analysed sample sizes. Pairwise subject-ID checks found no overlap between the designated development and held-out groups. This does not prove independence of institutions or acquisition devices.
+
+The 128 EGI electrode positions were normalised to unit vectors. Candidate pairs were formed by globally sorted angular distances, greedily accepting an edge only when both electrodes remained unused, producing 64 disjoint pairs. The named acquisition-reference channel Cz was excluded. A pair remained available only when both source electrodes were present and its state feature passed pair-local QC. Simulated deletion did not alter the values or QC results of other pairs.
+
+For each instruction, EO used seconds 5--19 and EC seconds 15--29; windows crossing the next instruction or recording end were not used. Each 14-second segment contained seven two-second epochs. The bipolar difference was expressed in microvolts. Nonfinite or peak-to-peak $>250\,\mu$V epochs were invalid. Mean-subtracted epochs were multiplied by a periodic Hamming window. Mean Fourier power over 8--13 Hz bins was normalised by sampling frequency and window energy, floored at $10^{-16}$, and transformed by $\log_{10}$. The state value was the median over valid epochs pooled across accepted windows, with at least three clean epochs required. There was no full multichannel re-referencing, channel interpolation or refitted ICA.
+
+Extraction saved compact per-person features and QC counts before releasing temporary raw files. R10 retained 474/479 indexed candidates: four failed eye-state markers and one exceeded the engineering raw-file cap. R11 retained 274/283 with nine documented extraction exclusions. R9 retained 265/269 with four missing-marker exclusions. R8 retained 221/223, both exclusions due to missing markers. Results condition on extraction success; an engineering cap is not a physiological exclusion and can introduce selection bias.
+
+\subsection{First HBN policy and random-deletion results}
+The first R10 split used a stable SHA-based ordering with salt \code{HBN|261112|}, assigning 284 fit and 190 calibration people. EO-only means and sample SDs standardised candidate features; SD below .01 invalidated a feature. A training 95th-percentile maximum over candidate EO features provided a provisional selection threshold. Random-dropout selection greedily maximised EC detection over 20 fixed 30\% masks (seed 261113); certificate-aware selection used .75 times capped supra-threshold pair count divided by four plus .25 times the random-dropout detection objective. Both selected 12 pairs, sharing eleven.
+
+Separate tolerance calibration yielded the same frozen threshold 2.425273240171972 for both policies (rank 186/190). R11 used seed 261114 and 100 masks at each nonzero loss level. The saved random-loss summary used 2,000 participant bootstraps (seed 261115), whereas the original targeted-deletion plan specified 5,000. The present targeted audit uses the original replicate count and declares the reused seed and post-hoc timing.
+
+\begin{table}[ht]
+\centering\small
+\caption{R11 descriptive random-loss results, $n=274$. All rates are percentages; difference is certificate-aware minus random selection.}
+\begin{tabular}{@{}rrrrrr@{}}
+\toprule
+Loss & EC random & EC certificate & Difference [95\% CI], pp & EO random & EO certificate\\
+\midrule
+0\% & 35.401 & 35.766 & 0.365 [0.000, 1.095] & 4.015 & 4.380\\
+15\% & 30.759 & 31.029 & 0.270 [$-0.029$, 0.832] & 3.274 & 3.544\\
+30\% & 21.726 & 22.029 & 0.303 [0.004, 0.741] & 2.288 & 2.482\\
+45\% & 8.420 & 7.763 & $-0.657$ [$-0.865$, $-0.456$] & 0.916 & 0.894\\
+\bottomrule
+\end{tabular}
+\end{table}
+Coverage for random/certificate policies was 100/100\%, 99.916/99.920\%, 89.478/89.434\%, and 38.960/34.828\%. These small differences do not establish operational superiority, and none substitutes for the original targeted-deletion endpoint.
+
+\section{Reporting-policy algorithm and R9 results}
+A new stable participant hash split, salt \code{S2-FINAL-TRAIN-CAL}, assigned 321 fit and 153 calibration R10 people. Pair utility was mean standardised EC--EO contrast plus .25 times paired completeness, restricting completeness to at least .65. The selected zero-based atlas pair IDs were 59, 15, 44, 10, 6, 38, 34, 11, 14, 55, 33 and 25. The training EO maximum's 97.5th-percentile higher order statistic was $q=2.1616389178596007$.
+
+For an eligible negative, define $a=(12-n_{\rm present})/12$; $b$ is threshold minus observed maximum, clipped to $[-5,5]$; and $c$ is the length of the sum of unit missing-pair midpoint directions divided by the number of missing pairs (denominator at least one). Native QC-missing pairs and simulated erased pairs both contribute to missingness descriptors. Risk features are $(a,b,ab,c,a^2)$, with frozen coefficients
+\[
+ (4.24458298,-2.85528130,-0.40275285,2.24609143,2.11453916)
+\]
+and intercept $-5.08462113$. Logistic regression used $C=1$, L-BFGS and at most 300 iterations. Training labels were disagreement with the native unmasked model, among eligible masked negatives only. Shared simulated masks used rates .15/.30/.45 and both mechanisms, with seven repetitions per training condition and eleven per calibration condition (seeds 261401/261402).
+
+An eligible positive is reported. An eligible call with no selected pair erased is also reported. Other negatives are reported if estimated risk $\le.30$, qualified if $\le.80$, and otherwise withheld; all ineligible calls abstain. The reporting threshold was selected from $\{-1,.01,.025,.05,.075,.10,.15,.20,.30\}$ by maximising calibration reporting coverage subject to aggregate and each stress-group disagreement $\le.04$. This selected .30, with aggregate calibration disagreement 1.7797\% and largest group disagreement 3.3560\%. These are calibration observations, not guaranteed risks.
+
+R9 evaluation used seed 261501, 100 masks per nonzero condition and bootstrap seed 261502. Spatial-cap masks chose an electrode centre uniformly and deleted its $k=\operatorname{round}(128r)$ nearest montage neighbours by spherical similarity. Coverage denominators contain reference-eligible state--mask cases, while report risk contains only definitive reports. Baseline conditional risk contains all eligible masked cases. A positive reference mismatch is not coded as a correct withheld decision; abstention is reported separately.
+
+\begin{table}[ht]
+\centering\small
+\caption{R9 sensitivity results. Percentages; baseline/report risks use different reported subsets.}
+\begin{tabular}{@{}rlrrrrr@{}}
+\toprule
+ & & \multicolumn{2}{c}{Disagreement (\%)} & \multicolumn{3}{c}{Action share (\%)}\\
+\cmidrule(lr){3-4}\cmidrule(l){5-7}
+Loss & Mechanism & Baseline & REPORT & REPORT & QUALIFY & ABSTAIN\\
+\midrule
+15\% & Random & 2.648 & 2.586 & 99.685 & 0.134 & 0.181\\
+15\% & Spatial & 2.516 & 1.750 & 97.334 & 2.017 & 0.649\\
+30\% & Random & 5.136 & 4.082 & 87.674 & 2.434 & 9.892\\
+30\% & Spatial & 2.756 & 2.057 & 77.877 & 1.457 & 20.666\\
+45\% & Random & 7.000 & 4.557 & 47.449 & 2.985 & 49.566\\
+45\% & Spatial & 3.509 & 2.506 & 61.726 & 1.611 & 36.662\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+At 30\% random deletion, negative predicted/observed disagreement was 5.015/6.184\%, with fixed ten-bin ECE 1.169 pp. Under spatial deletion it was 3.264/3.413\%, ECE .329 pp. Calibration-bin rows are dependent within people; they are descriptive calibration diagnostics, not independent observations. Zero-loss EO alerts were 16/265. R9 is now a spent holdout and was not recalibrated to satisfy the missed objectives.
+
+\section{R8 comparator experiment and complete interpretation}
+The nonspatial ablation used exactly the original R10 training masks, regularisation and features except spatial concentration. Secondary comparators used threshold margin, missing fraction, pseudorandom reporting, or a separately frozen spatial-risk ranking. Comparator action cutoffs were calibrated on R10 to approximate the original hybrid's reporting coverage at 30\% random and spatial loss separately. The 15\% and 45\% sensitivity conditions reused those cutoffs and were not required to have matched coverage.
+
+The co-primary decision rule required an observed absolute coverage gap of at most 1 pp and a spatial-minus-nonspatial upper 97.5\% paired bootstrap limit below zero in each primary mechanism. Neither superiority requirement passed. A nonsignificant difference is not proof of equivalence. The one-point coverage gate is not an equivalence confidence interval. The secondary contrasts below do not rescue the failed primary hypothesis.
+
+\begin{table}[ht]
+\centering\small
+\caption{R8 secondary contrasts at 30\% loss. Differences are spatial hybrid minus comparator, in pp.}
+\begin{tabular}{@{}llrrl@{}}
+\toprule
+Loss & Comparator & Risk difference [97.5\% CI] & Coverage gap & Gate\\
+\midrule
+Random & Margin only & $-0.112$ [$-0.501$, 0.290] & 0.748 & Pass\\
+Random & Missing fraction & $-1.109$ [$-1.544$, $-0.742$] & $-0.948$ & Pass\\
+Random & Random reporting & $-1.222$ [$-1.651$, $-0.798$] & $-0.502$ & Pass\\
+Spatial & Margin only & $-0.965$ [$-1.390$, $-0.557$] & $-1.193$ & Fail\\
+Spatial & Missing fraction & $-1.059$ [$-1.447$, $-0.695$] & $-0.293$ & Pass\\
+Spatial & Random reporting & $-1.290$ [$-1.719$, $-0.907$] & $-1.505$ & Fail\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[ht]
+\centering\small
+\caption{R8 sensitivity of spatial/nonspatial policies. Risk and coverage in percent.}
+\begin{tabular}{@{}rlrrrr@{}}
+\toprule
+Loss & Mechanism & Spatial risk & Nonspatial risk & Spatial coverage & Nonspatial coverage\\
+\midrule
+15\% & Random & 3.061 & 3.040 & 98.305 & 98.298\\
+15\% & Spatial & 1.711 & 1.721 & 97.211 & 97.218\\
+30\% & Random & 5.654 & 5.588 & 81.077 & 80.936\\
+30\% & Spatial & 2.102 & 2.103 & 75.127 & 75.109\\
+45\% & Random & 5.896 & 5.692 & 38.202 & 37.973\\
+45\% & Spatial & 3.074 & 3.005 & 67.427 & 67.309\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For eligible negative 30\% random masked decisions, predicted disagreement was 6.0797\%, observed 8.6930\%, Brier score .06786 and fixed ten-bin ECE 2.7329 pp. Under spatial loss, the corresponding values were 4.6408\%, 4.5072\%, .03375 and .3159 pp. The row counts (29,426 and 26,025) are repeated subject--state--mask records, not independent sample sizes.
+
+The zero-loss EO fraction was 24/220 = 10.9091\%, exact 95\% interval [7.1159\%,15.7961\%]. The denominator is reference-eligible EO states, not all 221 extracted people. Conditional REPORT disagreement of 5.654\% under 30\% random loss exceeded the 4\% objective; spatial-loss disagreement of 2.102\% was below it. Neither objective was retrospectively repaired.
+
+Across the 100 fixed 30\% spatial masks, minimum reporting coverage was zero, median 97.27\%, and maximum conditional disagreement among reportable cases 7.63\%. At 45\% spatial loss, minimum coverage remained zero and maximum conditional disagreement was 7.89\%. These are realised-mask diagnostics, not confidence bounds over all possible masks or a worst-case population guarantee.
+
+\section{Mathematical checks and boundaries}
+The Schur-complement penalty follows by block Gaussian elimination of a fixed positive-definite matrix; no probability law is required. Marginal distance monotonicity follows by applying the same decomposition to the retained and deleted coordinates of any already observed panel. The residual conditional quadratic term is nonnegative. Thus, for nested panels and fixed retained values, fixed-threshold alerts under raw marginal distance or maximum obey event inclusion.
+
+If $\mathcal A'$ is the post-deletion alert event and $\mathcal A$ the original event, $\mathcal A'\subseteq\mathcal A$ implies $P_0(\mathcal A')\le P_0(\mathcal A)$. A calibration-draw assurance for the original population carries to any such additional erasure mapping. It is not an assurance conditional on a selected assessed subset. It also does not apply when the new cohort changes $P_0$, when the threshold is changed, or when deleting electrodes causes a different global reference/filter/ICA fit and hence changes surviving values.
+
+For an observed negative with an unconstrained omitted coordinate, choose one completion with all omitted values below threshold and another with one omitted value above it. Both completions agree on observed data but have opposite full-panel calls. Therefore the negative cannot be certified from observed data alone without additional restrictions. A learned conditional omission probability adds assumptions and must be evaluated as an estimate, not mistaken for this deterministic positive invariant.
+
+The source archives contain the original algebra and certificate unit tests. The submission-preparation audit additionally checked all 36 displayed main spectral-table rates against the canonical CSVs, recomputed tolerance ranks (195/199, 79/79, 186/190), verified the R8 EO exact interval, and completed the original R11 three-deletion arithmetic without fitting. These are computational checks, not external human peer review.
+
+\section{Reproducibility, source records and limitations of the handoff}
+The submission ZIP contains editable manuscript sources, the figure and its numerical table, copied original Dortmund/LEMON result tables, source-labelled HBN aggregate transcriptions, the targeted-deletion audit and build/verification instructions. It is not a re-release of all raw EEG. Complete HBN source-derived participant features, frozen scripts, exclusions and individual analysis artifacts are retained in the connected Deepnote project. No public repository DOI is asserted. Before public release, the author should deposit the retained reproducibility materials under terms compatible with each source licence.
+
+Deepnote project identifier: \code{2b66f11d-4cf6-497d-93c0-246c5af0d933}. Canonical result files include:
+\begin{quote}\small\ttfamily
+hbn\_r11\_stream/independent\_validation\_results.json\\
+hbn\_study2/R9\_INDEPENDENT\_EVALUATION\_RESULTS.json\\
+hbn\_study2/EXTENSION\_B\_R8\_INDEPENDENT\_RESULTS.json\\
+hbn\_study2/EXTENSION\_B\_R8\_VERIFIED\_SUMMARY.json
+\end{quote}
+\small
+\begin{longtable}{@{}p{35mm}p{116mm}@{}}
+\toprule
+Artifact & SHA-256 (line-wrapped for readability)\\
+\midrule
+Study 1 freeze & \texttt{f610273575d2f866000402d5660756ee}\newline\texttt{8467e648eb937997332f469aebe93b1a}\\
+Study 2 freeze & \texttt{788da5347428c64c04cd68e064c7a2c7}\newline\texttt{90ca882cb4fd701523598035bea5e7af}\\
+Extension B freeze & \texttt{d4d01fe3c56ba2670d5b88ef592871d0}\newline\texttt{66c35d1203766489a3c370ad1791c83f}\\
+R8 result & \texttt{69d1b44537f5ab4195c109283ff57759}\newline\texttt{ba177d61e767ee51b02709589e873c0f}\\
+R8 verified summary & \texttt{8ad1295e9abdc7c9a93e51dd5b08635c}\newline\texttt{8ef8a339f79e17bf004de24a1bfba516}\\
+Frozen R8 evaluator & \texttt{b3e15c8ae5813cfe102ef1f736c82d7c}\newline\texttt{ca5448acbf49b0d9128f5eae793f1c5a}\\
+Frozen V2 protocol & \texttt{71779262d30538d5a5de6bb675d3bf41}\newline\texttt{654e75e85f4acf2628bd40adc2690e08}\\
+\bottomrule
+\end{longtable}\normalsize
+
+The datasets are public secondary resources. Original-study ethics approvals and licences do not constitute a new approval/exemption for this secondary work. Dortmund OpenNeuro declared CC0; the LEMON release declared PDDL; NEMAR HBN releases declared CC BY-SA 4.0. Attribution and derivative-use obligations remain applicable. No private hospital record was used. The main bibliography supplies original dataset and method citations; dataset release DOI forms are \url{https://doi.org/10.82901/nemar.on005512}, \url{https://doi.org/10.82901/nemar.on005514}, \url{https://doi.org/10.82901/nemar.on005515} and \url{https://doi.org/10.82901/nemar.on005516}.
+
+\section{Interpretation that the evidence does and does not support}
+Supported findings are a measured zero-fill encoding failure under particular operating conditions; loss of task response despite score stability; limited performance of certificate-aware pair selection; a selective risk--coverage trade-off; failure to verify incremental benefit of the tested spatial descriptor; and incomplete transport of empirical risk/alert goals. Each is tied to its own endpoint and data split.
+
+Unsupported claims include a new general conformal theorem, universal robustness to raw-electrode failure, superiority over all modern EEG models, validated psychiatric diagnosis, clinical false-positive control, independently established treatment benefit, or equivalence of spatial and nonspatial methods. The final manuscript is a methodological audit with mixed and negative independent findings, not a successful clinical-device validation.
+\end{document}

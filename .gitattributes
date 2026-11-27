@@ -1,0 +1,19 @@
+# Preserve the exact archived bytes on every platform. Historical hashes depend
+# on original line endings, including the conference-supplied TeX class.
+historical/** -text
+paper/** -text
+extensions/alert_omission/** -text
+*.npz binary
+*.npy binary
+*.pdf binary
+*.docx binary
+*.png binary
+*.gz binary
+*.py text eol=lf
+*.md text eol=lf
+*.yml text eol=lf
+# Override the general source/text rules for byte-preserved original files.
+historical/** -text
+paper/** -text
+extensions/alert_omission/** -text
+

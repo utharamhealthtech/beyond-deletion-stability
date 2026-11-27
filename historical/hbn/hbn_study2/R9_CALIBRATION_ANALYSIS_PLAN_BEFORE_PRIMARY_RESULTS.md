@@ -1,0 +1,8 @@
+# Study 2 R9 supplementary calibration diagnostics (analysis fixed before viewing R9 validation results)
+Purpose: assess transport of R10-fitted negative-decision miss-risk scores to the previously unseen R9 EEG cohort without refitting, changing policy thresholds, electrode choices, or primary metrics. This is a supplementary diagnostic, not a mathematical risk guarantee or an additional independent validation dataset.
+Cohort: only native-QC-eligible R9 recordings. Scores are compared with the frozen selected-12-pair, full-data surrogate reference, not clinical ground truth.
+Rows: available, reference-eligible, negative decision rows under the frozen test masks. We evaluate 0%, 15%, 30%, 45% loss, random and spatial cap patterns. Use fixed 10 equal-width bins [0,0.1,...,1], not post hoc adaptive bins. Report Brier loss, mean predicted event probability, observed mismatch rate, absolute calibration gap and 10-bin ECE. Also report fixed 30%-loss stratified bin counts and outcomes.
+No parameters are fit or calibrated on R9. No outcome-conditioned thresholds, bin changes or statistical tests will be used to retune policy. Repeated masks per participant are correlated; descriptive estimates are not individual independent observations. Treat any observations from this supplementary analysis as secondary, not preregistered proof of clinical calibration.
+Study1 frozen R10 SHA256: f610273575d2f866000402d5660756ee8467e648eb937997332f469aebe93b1a.
+Study2 frozen SHA256: 788da5347428c64c04cd68e064c7a2c790ca882cb4fd701523598035bea5e7af.
+Run only AFTER original R9 independent evaluation succeeds and its output is preserved unchanged.

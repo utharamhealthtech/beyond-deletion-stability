@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+reproduced/
+local-data/
+.DS_Store
+*.log
+*.aux
+*.out
+*.synctex.gz
+.env
+.env.*
+!.env.example
+

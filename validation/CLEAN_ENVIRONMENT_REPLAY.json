@@ -1,0 +1,120 @@
+{
+  "status": "PASS",
+  "suite": "all",
+  "started_utc": "20261127T111751Z",
+  "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]",
+  "packages": {
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "scipy": "1.17.0",
+    "scikit-learn": "1.8.0",
+    "mne": "1.11.0",
+    "matplotlib": "3.10.8"
+  },
+  "steps": [
+    {
+      "step": "spectral",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 15.482509085999482,
+      "command": [
+        "<VIRTUAL_ENV>/bin/python",
+        "<REPOSITORY>/scripts/reproduce_spectral.py",
+        "--source-root",
+        "<REPOSITORY>/historical/spectral",
+        "--out",
+        "<RUN_DIRECTORY>/spectral"
+      ],
+      "log": "spectral.log"
+    },
+    {
+      "step": "hbn_r8_r9",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 3.8539791389994207,
+      "command": [
+        "<VIRTUAL_ENV>/bin/python",
+        "<REPOSITORY>/scripts/replay_hbn.py",
+        "--source",
+        "<REPOSITORY>/historical/hbn",
+        "--output",
+        "<RUN_DIRECTORY>/hbn"
+      ],
+      "log": "hbn_r8_r9.log"
+    },
+    {
+      "step": "hbn_r11",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 0.39248962700003176,
+      "command": [
+        "<VIRTUAL_ENV>/bin/python",
+        "<REPOSITORY>/scripts/reproduce_r11.py",
+        "--source",
+        "<REPOSITORY>/historical/hbn",
+        "--output",
+        "<RUN_DIRECTORY>/r11"
+      ],
+      "log": "hbn_r11.log"
+    },
+    {
+      "step": "paper_arithmetic",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 0.5839453960015817,
+      "command": [
+        "<VIRTUAL_ENV>/bin/python",
+        "<REPOSITORY>/historical/submission/checks/verify_submission.py"
+      ],
+      "log": "paper_arithmetic.log"
+    },
+    {
+      "step": "omission",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 15.935224935001315,
+      "command": [
+        "<VIRTUAL_ENV>/bin/python",
+        "<REPOSITORY>/scripts/reproduce_omission.py",
+        "--source",
+        "<REPOSITORY>/historical/hbn",
+        "--output",
+        "<RUN_DIRECTORY>/omission",
+        "--extension",
+        "<REPOSITORY>/extensions/alert_omission"
+      ],
+      "log": "omission.log"
+    },
+    {
+      "step": "mcws",
+      "status": "PASS",
+      "returncode": 0,
+      "seconds": 16.173569668999335,
+      "command": [
+        "<VIRTUAL_ENV>/bin/python",
+        "<REPOSITORY>/scripts/reproduce_mcws.py",
+        "--source-root",
+        "<REPOSITORY>/historical/mcws",
+        "--out",
+        "<RUN_DIRECTORY>/mcws"
+      ],
+      "log": "mcws.log"
+    }
+  ],
+  "scope": "evaluation from preserved prepared data and frozen models; no new independent holdout",
+  "integrity_before": {
+    "status": "PASS",
+    "files_checked": 1641,
+    "failures": [],
+    "scope": "byte integrity against this release manifest; not independent historical timestamp attestation"
+  },
+  "integrity_after": {
+    "status": "PASS",
+    "files_checked": 1641,
+    "failures": [],
+    "scope": "byte integrity against this release manifest; not independent historical timestamp attestation"
+  },
+  "elapsed_seconds": 52.6307589249991,
+  "receipt_note": "Observed clean virtual-environment replay on 27 November 2026; absolute command paths normalized for portability. Not a GitHub Actions run. Integrity counts describe the tested snapshot before this receipt and final licence notices were added.",
+  "raw_receipt_sha256": "26fabcafc97af297e4fe619fb361c8cedeeb6705515276a372461f793818064b"
+}

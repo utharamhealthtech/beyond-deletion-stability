@@ -1,0 +1,211 @@
+\documentclass[runningheads]{llncs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,booktabs,graphicx,array}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+\providecommand{\doi}[1]{\href{https://doi.org/#1}{doi: #1}}
+\hypersetup{pdftitle={Beyond Deletion Stability: A Multi-Cohort Audit of EEG Alerting and Selective Reporting},pdfauthor={Abhijith Sunil}}
+\newcommand{\ind}{\mathbf{1}}
+\begin{document}
+\title{Beyond Deletion Stability: A Multi-Cohort Audit of EEG Alerting and Selective Reporting}
+\titlerunning{EEG Alerting and Selective Reporting under Channel Loss}
+\author{Abhijith Sunil}
+\authorrunning{A. Sunil}
+\institute{MetroMind, Kochi, India\\\email{abhijithsunilkpza@gmail.com}}
+\maketitle
+\begin{abstract}
+We identify and repair a zero-fill artefact in EEG reference scoring and evaluate selective reporting that reduces disagreement at an explicit coverage cost. Spectral analyses in Dortmund and LEMON are linked to frozen policies in subject-disjoint Healthy Brain Network (HBN) releases. After 19 Dortmund deletions, marginal quadratic scoring reduced observed frozen-cutoff reference alerts from 47.91\% to 0\%; LEMON's smaller contrast, 3.64\% versus 2.80\%, showed the dependence on cohort and cutoff. Alert control did not ensure synthetic alpha sensitivity. On 265 held-out HBN R9 recordings, REPORT/QUALIFY/ABSTAIN routing reduced unmasked-reference disagreement by 1.05 percentage points under 30\% random loss and 0.70 under spatial loss, with paired 95\% intervals excluding zero and reduced reporting coverage. QUALIFY concentrated 40--43\% disagreement. On 221 HBN R8 recordings, a four-feature nonspatial gate achieved comparable observed risk and coverage to its spatial counterpart at 30\% loss, supporting simpler inference but not establishing equivalence. The original three-electrode robustness comparison was null: a post-hoc audit of frozen R11 policies found 12/274 robust detections each. R8 reporting disagreement at 30\% random loss reached 5.65\% against the 4\% objective, and unmasked eyes-open alerts reached 10.91\% against the nominal 5\% objective. The study provides an evaluated scoring repair, selective reporting policy and compact gate, with explicit boundaries on their guarantees. Deletion stability must be evaluated alongside detectability, selective disagreement and reporting coverage.
+\keywords{EEG \and Missing channels \and Selective prediction \and Calibration \and Reliability}
+\end{abstract}
+
+\section{Introduction}
+An EEG reference report may contain hundreds of measurements, yet communicate one apparent conclusion: whether anything is unusual. Missing electrodes complicate this conclusion even when the surviving measurements are unchanged. Replacing missing standardized values with zero can change a covariance score; removing coordinates can suppress a meaningful response; and a reporting policy can appear more reliable simply by withholding difficult cases. These are different failure modes, requiring different evidence.
+
+Robust EEG representations already address sensor corruption, including missing channels \cite{banville2022}. Missing-value conformal inference and multivariate residual scoring are also established \cite{zaffran2023,braun2026}. Selective prediction evaluates error conditional on issuing a decision \cite{elyaniv2010}; EEG-specific conformal gating and calibration audits further demonstrate that abstention and uncertainty transport are not new problems \cite{xing2026,kumar2026}. What remains important for a reference-report implementation is determining which property each intervention actually protects.
+
+We make three linked engineering contributions. First, we isolate and repair the score penalty introduced by zero-filling missing spectral coordinates, and evaluate its consequences in two independently acquired cohorts. Second, we implement a reporting policy that combines exact positive restoration invariance with estimated negative omission risk to direct unstable calls away from definitive reporting. Third, independent ablation identifies a compact four-feature gate with comparable observed risk and coverage to its spatial counterpart. Sequential frozen tests establish the boundaries of these benefits: the alert effect depends on cohort and cutoff, certificate-aware selection does not improve the original targeted endpoint, and reporting-risk calibration does not reliably transfer. The contribution lies in constructing, testing and connecting these safeguards; matrix identities, tolerance calibration and logistic regression remain established components.
+
+\section{Four Reliability Questions}
+Let $D_O$ be an alert computed from observed features $O$, and let $A_O$ denote a reporting action. We distinguish the reference-population alert probability $R=P_0(D_O=1)$, task-specific detection $T=P_1(D_O=1)$, definitive-report coverage $C=P(A_O=\mathrm{REPORT})$, and selective disagreement
+\begin{equation}\label{eq:risk}
+ E=P(D_O\ne D_F\mid A_O=\mathrm{REPORT}),
+\end{equation}
+where $D_F$ is the same model's decision before additional deletion. Here $P_1$ describes a specified perturbation or physiological state, not disease. A small $R$ does not imply large $T$; small $E$ does not imply large $C$; and agreement with $D_F$ does not establish clinical correctness.
+
+\subsection{Encoding penalty and deletion stability}
+For standardized residuals $z$, write $x_O=z_O-\mu_O$ and let $\Sigma$ be a fixed positive-definite covariance. Zero-filled and observed-marginal quadratic scores are
+\begin{equation}\label{eq:scores}
+ Q_0=(\widetilde z-\mu)^\top\Sigma^{-1}(\widetilde z-\mu),\quad
+ Q_M=x_O^\top\Sigma_{OO}^{-1}x_O,\quad
+ \widetilde z_j=z_j\ind\{j\in O\}.
+\end{equation}
+With $M=O^c$, $B=\Sigma_{MO}\Sigma_{OO}^{-1}$ and $V=\Sigma_{MM}-B\Sigma_{OM}$, the Schur-complement identity gives
+\begin{equation}\label{eq:penalty}
+ Q_0-Q_M=(-\mu_M-Bx_O)^\top V^{-1}(-\mu_M-Bx_O)\geq0.
+\end{equation}
+The additional term measures disagreement between the inserted zeros and the conditional linear prediction from retained coordinates. Gaussian residuals are not needed for this identity.
+
+The same block decomposition implies that $Q_M$ cannot increase when coordinates are removed. The observed maximum $S_{\max}=\max_{j\in O}|z_j|$ is likewise deletion-monotone. At a fixed cutoff and with retained values unchanged, neither score creates a new alert through deletion. Thus an existing unconditional reference-alert bound transfers to additional erasure of the same underlying population. It does not transfer automatically to a new population, to risk conditional on being assessed, or to recalculated retained values. Dimension adjustment or a changed threshold also breaks this particular implication.
+
+\subsection{What a surviving positive can certify}
+For a fixed pair set $S$, the HBN rule is a one-sided maximum alert: it is positive when $\max_{j\in O}z_j>q$, and eligible when at least $g$ valid pairs remain. If $O\subseteq S$, any eligible positive satisfies $D_O=1\Rightarrow D_S=1$: restoring pairs cannot lower a maximum. This is an exact \emph{positive restoration invariant}, not immunity to further deletion or proof of physiology. Conversely, if an unobserved valid pair is unconstrained, an observed negative is compatible with either an unmasked negative or an unmasked positive. No distribution-free negative-restoration certificate follows from the observed values alone. These elementary consequences motivate a learned omission-risk model for negatives, while keeping its statistical status separate from the exact positive invariant.
+
+\section{Sequential Design and Methods}
+\subsection{Cohorts, chronology and independence}
+Table~\ref{tab:cohorts} separates development from evaluation. Dortmund spectral derivatives \cite{getzmann2024,politanskaia2026} motivated the missing-channel repair, so reused Dortmund results are developmental. LEMON \cite{babayan2019} supplied an independently fitted method replication, not validation of transferred Dortmund thresholds. HBN is a developmental, transdiagnostic resource \cite{alexander2017,hbnreleases}; its releases provide subject-disjoint tests within one research programme, not independent-site or clinical deployment validation. No results were pooled across these different populations, features or endpoints.
+
+\begin{table}[t]
+\caption{Analysis roles and usable recordings. HBN counts refer to indexed resting-state candidates, not all participants in each release.}\label{tab:cohorts}
+\centering\small
+\begin{tabular}{@{}p{1.7cm}p{1.7cm}p{8.0cm}@{}}
+\toprule
+Source & Usable / candidates & Role and partition \\
+\midrule
+Dortmund & 561/607 & Scoring development: 180 fit, 199 calibration, 182 evaluation.\\
+LEMON & 198/203 & Independent scoring replication: 60/79/59.\\
+HBN R10 & 474/479 & Development: 284/190 for pair selection; separate 321/153 split for reporting policy.\\
+HBN R11 & 274/283 & Frozen pair-selection screen; not reused as a clean reporting-policy test.\\
+HBN R9 & 265/269 & First independent test of the R10-frozen reporting policy.\\
+HBN R8 & 221/223 & Subsequent frozen comparator/ablation test, designed after R9.\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Methods and sources were saved before their corresponding new holdout access using local timestamps and hashes. These were internal computational freezes, not external preregistrations. The present unification and its cross-stage interpretation are retrospective. An audit also found that the original HBN pair-selection protocol prioritised robustness to three targeted deletions, whereas a later report labelled random deletion primary. We therefore treat the random-deletion screen descriptively, not as confirmation of the original superiority hypothesis; a post-hoc audit completed the targeted-deletion endpoint without refitting (Supplement~S1). R8's separately frozen co-primary ablation is unaffected.
+
+\subsection{Spectral scoring: Dortmund and LEMON}
+Each Dortmund report contained aperiodic exponent, offset and absolute alpha power at 63 channels; LEMON contained the same families at 61 channels. Spectral parameterisation used fixed-mode fits over 3--40\,Hz \cite{donoghue2020}. Valid channels required fit $R^2\geq.9$, nonnegative exponent and finite features; minimum valid counts were 32 and 31. LEMON extraction used the first 180 retained seconds of author-preprocessed eyes-closed EEG, rejected two-second epochs exceeding 200\,$\mu$V peak-to-peak, and required more than 50\% retention and at least 30 epochs. Supplement~S1 records exclusions and exact settings.
+
+Training-only feature regressions used age, age squared and recorded sex for Dortmund, versus source age group and recorded sex for LEMON. Residual standardisation preceded a shared Ledoit--Wolf covariance fit \cite{ledoit2004}. Missing training residuals were zero-filled for that fit; the experiment isolates \emph{scoring-time} repair, not optimal covariance estimation. We compared $S_{\max}$, $\sqrt{Q_0}$, $\sqrt{Q_M}$ and the dimension-adjusted score $-\log P(\chi^2_{|O|}\geq Q_M)$ \cite{braun2026}.
+
+For $m$ independent calibration people and a fixed trained score, the tolerance cutoff is order statistic $k$, the smallest finite rank satisfying
+\begin{equation}\label{eq:tolerance}
+ P\{\operatorname{Binomial}(m,1-\alpha)\geq k\}\leq\delta,
+ \qquad \alpha=\delta=.05.
+\end{equation}
+Under same-distribution sampling this controls reference-alert risk with confidence over the calibration draw \cite{wilks1941,tong2018}; it is not a guarantee under cohort shift. The ranks were 195/199 for Dortmund and 79/79 for LEMON. Ordinary rank calibration was a secondary comparison. Frozen cutoffs were reused after deletion; matched cutoffs applied the same deletion mapping to calibration and evaluation people before recalibration. Each mapping supplied one score per calibration person, never independent copies of a person.
+
+We removed all three features of each deleted channel after extraction. The principal random-loss conditions removed 19 Dortmund or 18 LEMON channels, using 20 fixed shared orders. Synthetic $\pm3$-training-SD alpha shifts were diffuse or confined to three fixed channels; erased targets were not relocated. Subminimum reports counted as zero alerts and nondetections, with coverage reported separately. Signs and masks were averaged within people, and 5,000 paired participant bootstraps held fits and mappings fixed. These are perturbation responses, not disease sensitivities.
+
+\subsection{HBN: fixed-support features and two distinct policies}
+Dortmund and LEMON showed that marginalisation removes the zero-fill penalty but can leave detection weak, motivating fixed-support bipolar features and maximum scoring in HBN so electrode loss becomes coordinate erasure without recomputing retained values or a multivariate covariance score. Greedy angular-neighbour pairing on the standard GSN-HydroCel-129 montage produced 64 disjoint pairs from E1--E128, excluding Cz. Common acquisition reference cancels within each difference. Eyes-open (EO) windows were 5--19\,s after instruction and eyes-closed (EC) windows 15--29\,s. Pair-local two-second epochs exceeding 250\,$\mu$V peak-to-peak were rejected. Hamming-window periodograms were averaged over 8--13\,Hz frequency bins; median log-power over at least three clean epochs represented each state. This is the executed extractor, rather than the original protocol's shorthand ``Welch power.'' No ICA refitting, interpolation or global channel-QC recomputation followed deletion.
+
+An initial screen selected 12 pairs by greedy training EC response under random dropout or a mixed objective rewarding multiple supra-threshold disjoint pairs. Both procedures then received R10 tolerance calibration and were frozen before R11. This screen is distinct from the later reporting policy and uses different training/calibration assignments and cutoffs.
+
+For the reporting study, R10 was repartitioned into 321 fit and 153 internal-calibration participants. Twelve pairs were selected using training EC--EO standardised contrast and completeness. The base one-sided alert cutoff was the training EO maximum's 97.5th percentile; it was \emph{not} a tolerance-certified cutoff. Both full and masked calls used this same selected set, normalisation and cutoff. Eligibility required four valid pairs.
+
+A regularised logistic model fitted on R10 eligible masked negatives estimated disagreement with the same recording's unmasked call. Its five features were lost-pair fraction, clipped threshold margin, their interaction, spatial concentration of absent-pair midpoints, and squared lost fraction. Eligible positives and calls with no selected pair erased were reported directly. Other negatives were \textsc{Report} if predicted risk was at most .30, \textsc{Qualify} up to .80, and \textsc{Abstain} otherwise; insufficient-pair cases also abstained. The .30 threshold maximised calibration coverage within an empirical 4\% disagreement criterion across calibration stress groups. Neither this selection nor the nominal 5\% EO-alert objective established finite-sample risk control.
+
+\subsection{Independent reporting tests and comparators}
+R9 tested the frozen policy using both states and 100 fixed masks per nonzero loss rate (15\%, 30\%, 45\%). Uniform random deletion sampled electrodes without replacement; spatial-cap deletion removed electrodes nearest a randomly selected montage location. The reference was the native-QC-valid, unmasked 12-pair call, not a clinical label. Equation~\ref{eq:risk} was estimated among definitive reports, and coverage among reference-eligible state--mask cases. Baseline reporting included every eligible masked call. Consequently, these conditional risks have different denominators. Paired 2,000-replicate bootstraps resampled people, retaining their states and masks together.
+
+After inspecting R9, we designed the R8 ablation and froze it before R8 EEG access. The four-feature nonspatial logistic comparator used identical R10 training masks and regularisation, retaining lost-pair fraction, clipped threshold margin, their interaction and squared lost fraction while omitting spatial concentration. Margin-only, missing-fraction-only and pseudorandom reporting were secondary controls. All arms shared the same binary alert. Comparator cutoffs were selected using R10 calibration only, to approximate the original policy's 30\% reporting coverage separately for each mechanism.
+
+Success required, in \emph{both} 30\% mechanisms, an observed absolute coverage gap of at most one percentage point (pp) and the upper paired 97.5\% subject-bootstrap confidence limit for spatial-minus-nonspatial disagreement below zero. The coverage gate is descriptive, not an equivalence test. Fixed-mask bootstrap intervals condition on the realised masks and fitted procedures. Calibration was additionally audited among eligible masked negatives using fixed probability bins; holdout results never changed thresholds. Supplement~S1 documents one execution-only pathname correction that preserved the frozen V2 protocol bytes and scientific source hashes.
+
+\section{Results}
+\subsection{Marginal scoring removes the zero-fill penalty}
+Table~\ref{tab:scores} shows the core scoring contrast. After 19 Dortmund deletions, frozen zero-fill reference alerts reached 47.91\% (95\% participant interval 41.02--54.67), versus zero for marginal scoring (conservative upper bound 2.01\%). The mean mismatch term in Eq.~\ref{eq:penalty} accounted for 85.62\% of the quadratic zero-fill score. Among 94 initially complete reports, coverage remained 100\%, yet zero-fill alerts reached 45.43\%; abstention alone cannot explain the repair.
+
+\begin{table}[t]
+\caption{Scoring results after 19 Dortmund or 18 LEMON random deletions. Each cell is reference alerts / diffuse detection / sparse detection (\%). All scores use their own tolerance cutoff. Coverage: Dortmund 95.05\%; LEMON 100\%.}\label{tab:scores}
+\centering\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Score & Cutoff & Dortmund ($n=182$) & LEMON ($n=59$)\\
+\midrule
+Maximum & Frozen & \mbox{1.46 / 59.15 / 44.96} & \mbox{0.00 / 4.79 / 0.59}\\
+Zero fill & Frozen & \mbox{47.91 / 95.01 / 84.89} & \mbox{3.64 / 82.12 / 10.47}\\
+Marginal & Frozen & \mbox{0.00 / 0.12 / 65.08} & \mbox{2.80 / 4.36 / 34.62}\\
+Maximum & Matched & \mbox{2.64 / 63.54 / 48.27} & \mbox{0.00 / 7.16 / 0.64}\\
+Zero fill & Matched & \mbox{2.58 / 71.07 / 6.18} & \mbox{0.00 / 9.66 / 0.00}\\
+Marginal & Matched & \mbox{0.96 / 3.10 / 83.50} & \mbox{3.64 / 27.16 / 75.34}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+LEMON did not reproduce the magnitude of tolerance-alert inflation: the zero-fill versus marginal difference was only 0.85\,pp (95\% interval $-2.80$ to $4.83$). Nevertheless, the quadratic penalty averaged 74.14\%, and ordinary frozen-cutoff alerts were 34.75\% versus 3.31\%. The mechanism persisted while its operational expression depended on the cutoff and cohort.
+
+Detection did not follow alert control. Matched marginal scoring detected only 3.10\% of diffuse Dortmund shifts but 83.50\% of sparse shifts. No matched-tolerance score in LEMON reached the original 50\% diffuse benchmark, including the dimension-adjusted alternative (25.47\%; full table in Supplement~S1). That benchmark is nonclinical. A stable score and an admissible calibration rank can therefore coexist with poor task response.
+
+\subsection{Certificate-aware selection had limited independent benefit}
+The post-hoc completion of the original targeted-deletion endpoint found that both R11 policies preserved EC detection against any three additional electrode removals in 12/274 recordings (4.38\% each): difference 0\,pp, paired 95\% bootstrap interval $-1.09$ to $1.09$. This fails the original positive-result rule requiring at least a 5-pp gain. The audit used frozen policies and already-seen data; it is not new independent confirmation.
+
+At 30\% random deletion, EC response was 21.73\% for random-dropout selection and 22.03\% for certificate-aware selection: descriptive difference 0.30\,pp (95\% paired interval 0.004--0.741). EO alerts were 2.29\% versus 2.48\%, and coverage 89.48\% versus 89.43\%. At 45\% deletion, certificate-aware response was lower by 0.66\,pp. Eleven of twelve selected pairs were shared. Neither the corrected endpoint nor the random-loss screen demonstrates useful general superiority.
+
+\subsection{Selective reporting concentrates unstable decisions}
+On R9, the reporting policy reduced disagreement by 1.05\,pp under 30\% random loss and 0.70\,pp under spatial loss (Table~\ref{tab:r9}). These are selective-risk reductions, not improved predictions on an identical issued set. Baseline eligibility was 90.11\% and 79.33\%, respectively; the hybrid reported 87.67\% and 77.88\%. The qualified subsets contained 43.10\% and 40.16\% disagreement, indicating concentration of unstable cases. Reporting only exactly stable calls yielded zero reference disagreement by construction, but coverage was merely 15.27\% under random loss and 30.89\% under spatial loss.
+
+\begin{table}[t]
+\caption{R9 reporting-policy test at 30\% loss ($n=265$). Risk is disagreement with the unmasked same-model reference, conditional on the indicated reporting subset.}\label{tab:r9}
+\centering\small
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Quantity & Random loss & Spatial-cap loss\\
+\midrule
+Baseline eligible-call risk (\%) & 5.14 & 2.76\\
+Hybrid REPORT risk (\%) & 4.08 & 2.06\\
+Difference, pp [95\% CI] & $-1.05$ [$-1.34,-0.79$] & $-0.70$ [$-0.94,-0.49$]\\
+REPORT / QUALIFY / ABSTAIN (\%) & 87.67 / 2.43 / 9.89 & 77.88 / 1.46 / 20.67\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{R8 supports a compact nonspatial reporting gate}
+The coverage-constrained ablation addressed whether spatial information, rather than selective withholding alone, explained the apparent benefit. Under 30\% random loss, spatial and nonspatial disagreement were 5.654\% and 5.588\%, with coverages 81.077\% and 80.936\%. Under spatial-cap loss, disagreement was 2.102\% and 2.103\%, with coverages 75.127\% and 75.109\%. Both coverage gaps passed the descriptive gate, but neither superiority interval did (Table~\ref{tab:r8}). This does not establish equivalence; it fails to support added value from this particular spatial descriptor. The four-feature gate achieved comparable observed risk and coverage without electrode-coordinate geometry at inference once pair identities were fixed; geometry was still used to construct the pair atlas and spatial stress masks.
+
+\begin{table}[t]
+\caption{R8 frozen ablation and secondary missing-fraction comparison ($n=221$). Differences are spatial hybrid minus comparator in percentage points; negative risk differences favour the hybrid. All four observed coverage gaps are within one point.}\label{tab:r8}
+\centering\small
+\begin{tabular}{@{}llrr@{}}
+\toprule
+Loss & Comparator & Risk difference [97.5\% CI] & Coverage gap\\
+\midrule
+Random & Nonspatial & $+0.066$ [$-0.008,+0.144$] & $+0.141$\\
+Spatial cap & Nonspatial & $-0.001$ [$-0.043,+0.042$] & $+0.018$\\
+Random & Missing fraction & $-1.109$ [$-1.544,-0.742$] & $-0.948$\\
+Spatial cap & Missing fraction & $-1.059$ [$-1.447,-0.695$] & $-0.293$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The hybrid outperformed missing-fraction-only gating in the secondary comparisons. However, these findings cannot rescue the failed co-primary spatial hypothesis. Against margin-only selection under random loss, the interval included zero; spatial-loss comparisons against margin-only and random selection exceeded the coverage-gap gate. Complete controls and sensitivity results are in Supplement~S1.
+
+\subsection{Operational targets did not reliably transport}
+R9 already missed the 4\% REPORT-risk objective under random loss (4.08\%). R8 increased this to 5.65\%, although spatial-cap risk remained 2.10\%. For eligible masked negatives under 30\% random loss, predicted versus observed disagreement was 5.02\% versus 6.18\% in R9 and 6.08\% versus 8.69\% in R8. Thus the learned risk was underpredicted, not externally controlled. Figure~\ref{fig:coverage} shows how conditional risk and reporting coverage change together.
+
+Zero-loss EO alerts were 16/265 (6.04\%) in R9 and 24/220 (10.91\%; exact 95\% interval 7.12--15.80\%) in R8, against the nominal 5\% objective. One R8 EO state was not reference-eligible despite successful feature extraction. These are physiological surrogate alerts, not clinical false-positive rates. At 45\% random loss, R8 REPORT coverage fell to 38.20\%; some fixed spatial masks produced no definitive reports at all. Average performance therefore conceals substantial pattern-specific loss of coverage.
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\textwidth]{../figures/risk_coverage.pdf}
+\caption{Fixed reporting policy under 15\%, 30\% and 45\% deletion in each release and mechanism. Points are descriptive estimates; lines join deletion levels, not threshold-swept risk--coverage frontiers. The 4\% line is the empirical development objective, not an external guarantee.}\label{fig:coverage}
+\end{figure}
+
+\section{Discussion}
+Three engineering findings emerge. Observed-marginal scoring removes an encoding penalty that can dominate a zero-filled covariance score. Selective routing concentrates unstable decisions in QUALIFY and reduces disagreement among definitive reports at an explicit coverage cost. The R8 ablation supports a simpler gate with comparable observed risk and coverage, without electrode-coordinate geometry at inference once pair identities are fixed. These interventions address different layers of the same reporting problem: the repair corrects an encoding artefact, the invariant certifies preservation of eligible positive calls under restoration, and the learned gate estimates negative omission risk. Each addresses a specific failure mode and requires its own validation.
+
+The independent tests define where these benefits apply. Dortmund's large frozen-cutoff alert reduction was not reproduced under LEMON's primary tolerance cutoff, although the encoding penalty persisted. The post-hoc audit of the original R11 targeted-deletion endpoint found no difference between frozen selections. R9 demonstrated a selective risk--coverage trade-off; R8 found no verified added value from the tested spatial descriptor and no equivalence guarantee. Reporting-risk and eyes-open-alert targets did not reliably transfer. These findings distinguish an effective repair and useful selective routing from broader claims of robustness or clinical correctness.
+
+The audit complements, rather than replaces, robust representation learning \cite{banville2022} and selective-risk methodology \cite{elyaniv2010,angelopoulos2025ltt}. Our controls concern a fixed assessment, not retrained classifiers; the nonspatial ablation is consequently the closest test of the spatial feature. We do not claim comparison against the strongest end-to-end EEG model, a new conformal guarantee, or the first use of abstention in EEG. The evidence supports explicitly communicating what remains mathematically stable, what is empirically estimated and what cannot be reported with the available channels.
+
+Potential relevance to neuroscience and neuropsychiatry lies in interpreting quantitative EEG differences across individuals or visits with unequal channel availability. In the present simulations, reference alerts changed despite unchanged surviving features; disappearance of an alert therefore cannot itself establish neurophysiological normalisation or treatment response. This motivates documenting channel availability alongside quantitative summaries. In a clinical EEG workflow, QUALIFY or ABSTAIN status could prompt review of recording adequacy or consideration of repeat acquisition before a quantitative output informs clinical interpretation. These are proposed workflow implications: the policy was evaluated against the same model’s unmasked decision, and reduced disagreement among definitive reports does not establish diagnostic accuracy or patient benefit.
+
+Several limitations constrain interpretation. All deletions were simulated; Dortmund/LEMON deletion occurred after extraction, and HBN pair-local processing preserves surviving features without modelling amplifier failure, movement artefact or loss-induced global preprocessing changes. Synthetic shifts and EO/EC responses are not psychiatric outcomes. HBN disagreement uses the same recording's unmasked model, not expert adjudication. Its releases share programme, montage and processing characteristics. Each new holdout was accessed after a separate development stage; the programme was adaptive, not one prospectively registered grand experiment. Exclusions include absent event markers and an R10 engineering file-size cap. Fixed-mask bootstrap intervals omit refitting and uncertainty over the full failure-process distribution, while the one-point coverage gate is not a formal equivalence analysis. Small LEMON calibration/evaluation sets and training covariance imputation further limit generalisation.
+
+The present implementation provides a reproducible stress audit with explicit reporting denominators and failure tests. Clinical evaluation requires independently adjudicated targets, realistic corruption and prospectively justified calibration. The scoring repair and reporting policy provide concrete components for that evaluation, while the observed transfer failures identify the reliability questions it must resolve.
+
+\section{Conclusion}
+This study delivers a tested scoring repair and selective reporting design for EEG reference systems under channel loss. Marginal quadratic scoring removes the zero-fill penalty; the R9 policy reduces unmasked-reference disagreement at a reporting-coverage cost; and R8 supports a compact nonspatial gate with comparable observed risk and coverage. The large Dortmund alert effect did not replicate under LEMON's primary cutoff, the original R11 targeted-loss comparison was null, and reporting-risk and alert targets did not reliably transfer. The engineering lesson is to evaluate reference alerts, detectability, selective disagreement and reporting coverage jointly. Exact deletion stability protects a specific decision property; it does not establish clinical correctness or transferable reporting reliability.
+
+\subsubsection{Data, ethics and reproducibility.}
+Only public secondary EEG and constructed perturbations were used; no MetroMind patient records or new recruitment were involved. Source studies document consent and ethics review \cite{getzmann2024,babayan2019,alexander2017}. No new secondary-study approval or exemption determination was obtained or inferred from licensing. Source licences, exclusions, immutable analysis hashes and protocol deviations are documented in Supplement~S1. Dortmund and LEMON retain their source terms; HBN releases are attributed under CC BY-SA 4.0. Supplementary tables and provenance accompany this manuscript; complete frozen scripts and source-derived features are retained in the research workspace. No public repository accession is claimed.
+
+\subsubsection{AI assistance and author responsibility.}
+ChatGPT (OpenAI, GPT-6 Astra Pro, November 2026) assisted literature review, design, programming, execution, checking and writing. Figures and tables derive from recorded analyses, not generated EEG. Computational audits are not independent human verification; the author is responsible for verifying the submitted work. The author's MetroMind affiliation is disclosed; the study evaluates public-data research implementations, not a clinical product.
+
+\input{paper.bbl}
+\end{document}
